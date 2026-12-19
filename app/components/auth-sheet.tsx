@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type FormEvent, type RefObject } from "react";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth-schema";
+import { CaptchaField } from "./captcha-field";
 
 export type AuthMode = "login" | "register";
 
@@ -31,6 +32,8 @@ type Props = {
 export function AuthSheet({ ref, mode, onModeChange }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captchaVersion, setCaptchaVersion] = useState(0);
+  const refreshCaptcha = () => setCaptchaVersion((version) => version + 1);
   const content = CONTENT[mode];
   const isRegister = mode === "register";
 
@@ -54,6 +57,8 @@ export function AuthSheet({ ref, mode, onModeChange }: Props) {
     } catch {
       setError("連線失敗，請稍後再試");
     }
+    // 驗證碼只能用一次，失敗後要換一張新的
+    if (isRegister) refreshCaptcha();
     setLoading(false);
   }
 
@@ -99,12 +104,10 @@ export function AuthSheet({ ref, mode, onModeChange }: Props) {
             maxLength={128}
           />
           {isRegister && (
-            <Field
-              label="驗證碼"
-              name="inviteCode"
-              autoComplete="off"
-              autoCapitalize="none"
-              maxLength={100}
+            <CaptchaField
+              key={captchaVersion}
+              version={captchaVersion}
+              onRefresh={refreshCaptcha}
             />
           )}
           {error && (

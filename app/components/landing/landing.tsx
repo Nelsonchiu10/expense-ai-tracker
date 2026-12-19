@@ -116,9 +116,7 @@ export function Landing({ openRegister = false }: { openRegister?: boolean }) {
           />
           <h2 className={`${HEADING} mt-9`}>今天花了什麼？</h2>
           <p className={`${BODY} text-muted`}>
-            跟帳本的成員拿驗證碼，
-            <br />
-            註冊後就能開始一起記。
+            註冊帳號，就能開始一起記。
           </p>
         </section>
       </main>

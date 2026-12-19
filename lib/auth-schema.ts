@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const PASSWORD_MIN_LENGTH = 8;
+export const CAPTCHA_LENGTH = 4;
 
 const email = z
   .string()
@@ -22,8 +23,10 @@ export const registerSchema = z.object({
     .string()
     .min(PASSWORD_MIN_LENGTH, `密碼至少要 ${PASSWORD_MIN_LENGTH} 個字`)
     .max(128, "密碼最多 128 個字"),
-  // 正確的驗證碼只寫在註冊 API，這個檔案會被送到瀏覽器
-  inviteCode: z.string("請輸入驗證碼").trim().min(1, "請輸入驗證碼").max(100, "驗證碼不正確"),
+  captcha: z
+    .string("請輸入驗證碼")
+    .trim()
+    .length(CAPTCHA_LENGTH, `請輸入圖片中的 ${CAPTCHA_LENGTH} 個字`),
 });
 
 export type CurrentUser = {
