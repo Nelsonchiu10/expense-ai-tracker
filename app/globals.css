@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
+  /* 固定色：不隨深淺色模式改變 */
+  --night: #1a2444;
+  --seal-fill: #c9301e;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* 桌面、紙張和複寫墨水 */
+  --background: #dfe5ee;
+  --background-light: #f1f4f9;
+  --surface: #fdfdfe;
+  --copy-pink: #f3d3da;
+  --copy-yellow: #f3e6b3;
+  --foreground: #1a2444;
+  --muted: #5a6482;
+  --line: #c9d1df;
+  --accent: #2f4a9e;
+  --track: #e5e9f2;
+  --income: #1d6b4f;
+  --seal: #c22a1a;
+  --danger: #b3241a;
+  --paper-shadow: 26 36 68;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0e1324;
+    --background-light: #1a2138;
+    --surface: #232b46;
+    --copy-pink: #5a3a4c;
+    --copy-yellow: #55503a;
+    --foreground: #edf0f8;
+    --muted: #a6afc9;
+    --line: #333d5e;
+    --accent: #93abf5;
+    --track: #343e60;
+    --income: #7ed3ae;
+    --seal: #ff8a76;
+    --danger: #ff9a8a;
+    --paper-shadow: 0 0 0;
   }
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-copy-pink: var(--copy-pink);
+  --color-copy-yellow: var(--copy-yellow);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-track: var(--track);
+  --color-income: var(--income);
+  --color-seal: var(--seal);
+  --color-seal-fill: var(--seal-fill);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-noto-tc), "PingFang TC", "Microsoft JhengHei", sans-serif;
+  /* 人寫的字 */
+  --font-hand: var(--font-wenkai), "Kaiti TC", "DFKai-SB", serif;
+  /* 機器印的數字 */
+  --font-mono: var(--font-plex-mono), var(--font-noto-tc), monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-noto-tc), "PingFang TC", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 從上方打下來的光，讓桌面有深度 */
+@utility desk {
+  background:
+    radial-gradient(120% 26rem at 50% 0, var(--background-light), transparent),
+    var(--background);
+}
+
+/* 下緣的鋸齒撕邊 */
+@utility torn {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
+    12px 100%;
+}
+
+/* 遮罩會切掉 box-shadow，所以陰影用 filter 畫在外層 */
+@utility receipt-shadow {
+  filter: drop-shadow(0 1px 1px rgb(var(--paper-shadow) / 0.1))
+    drop-shadow(0 12px 18px rgb(var(--paper-shadow) / 0.13));
+}
+
+/* 筆記紙的橫線，行高要和 background-size 一致 */
+@utility ruled {
+  line-height: 3rem;
+  background: linear-gradient(transparent calc(3rem - 1px), var(--line) 0) 0 0 / 100%
+    3rem local;
+}
+
+/* 示範的順序：寫字 → 印出收據 → 蓋章 */
+.write-in {
+  animation: write-in 900ms steps(18) backwards;
+}
+
+@keyframes write-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* 只遮住上緣，讓收據看起來是從縫裡出來的 */
+.print-slot {
+  clip-path: inset(0 -3rem -4rem);
+}
+
+.print-out {
+  animation: print-out 1100ms steps(22) 800ms backwards;
+}
+
+@keyframes print-out {
+  from {
+    transform: translateY(-102%);
+  }
+}
+
+.print-out .name-seal {
+  animation: stamp 260ms cubic-bezier(0.3, 0, 0.2, 1) 2100ms backwards;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.9) rotate(8deg);
+  }
+}
+
+.day-in {
+  animation: day-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes day-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+.sheet[open] {
+  animation: sheet-up 320ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.sheet::backdrop {
+  background: rgb(14 19 36 / 0.5);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open],
+  .write-in,
+  .print-out,
+  .print-out .name-seal,
+  .day-in {
+    animation: none;
+  }
 }
